@@ -1,0 +1,638 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes">
+  <title>Phone Number Information Gathering</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+  
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap');
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Poppins', sans-serif;
+      background-color: #0f0c29;
+      background-image: 
+        radial-gradient(at 0% 0%, hsla(253,16%,7%,1) 0, transparent 50%), 
+        radial-gradient(at 50% 0%, hsla(225,39%,30%,1) 0, transparent 50%), 
+        radial-gradient(at 100% 0%, hsla(339,49%,30%,1) 0, transparent 50%);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 2rem 1rem;
+      color: #fff;
+    }
+
+    .main-heading {
+      text-align: center;
+      font-size: 2rem;
+      font-weight: 800;
+      margin-bottom: 2rem;
+      background: linear-gradient(to right, #ff7eb3, #ff758c, #8a2387, #e94057, #f27121);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      letter-spacing: 1px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 15px;
+      text-shadow: 0 0 20px rgba(255, 117, 140, 0.3);
+    }
+
+    .container {
+      width: 100%;
+      max-width: 550px;
+    }
+
+    .search-box {
+      background: rgba(255, 255, 255, 0.05);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      padding: 1.8rem;
+      border-radius: 20px;
+      box-shadow: 0 10px 40px rgba(0, 0, 0, 0.4), inset 0 0 20px rgba(255, 255, 255, 0.05);
+      margin-bottom: 2rem;
+      position: relative;
+    }
+
+    .search-box::before {
+      content: '';
+      position: absolute;
+      top: -2px; left: -2px; right: -2px; bottom: -2px;
+      background: linear-gradient(45deg, #ff7eb3, #8a2387, #38bdf8);
+      border-radius: 22px;
+      z-index: -1;
+      opacity: 0.5;
+      filter: blur(10px);
+    }
+
+    .input-group {
+      display: flex;
+      gap: 12px;
+    }
+
+    .input-group input {
+      flex: 1;
+      padding: 1rem 1.2rem;
+      background: rgba(0, 0, 0, 0.3);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      border-radius: 14px;
+      font-size: 1rem;
+      outline: none;
+      transition: 0.3s;
+      font-weight: 600;
+      color: #fff;
+      letter-spacing: 1px;
+      /* Min-width zero so it shrinks properly on mobile */
+      min-width: 0; 
+    }
+
+    .input-group input::placeholder {
+      color: #a1a1aa;
+      font-weight: 400;
+    }
+
+    .input-group input:focus {
+      border-color: #ff758c;
+      background: rgba(0, 0, 0, 0.5);
+      box-shadow: 0 0 15px rgba(255, 117, 140, 0.3);
+    }
+
+    .input-group button {
+      background: linear-gradient(135deg, #ff758c, #ff7eb3);
+      color: white;
+      border: none;
+      padding: 0 1.5rem;
+      border-radius: 14px;
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: 0.3s;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      box-shadow: 0 4px 15px rgba(255, 117, 140, 0.4);
+      white-space: nowrap;
+    }
+
+    .input-group button:hover {
+      transform: translateY(-2px) scale(1.02);
+      box-shadow: 0 8px 25px rgba(255, 117, 140, 0.6);
+    }
+
+    .input-group button:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    .download-btn-container {
+      display: flex;
+      justify-content: flex-end;
+      margin-bottom: 1.2rem;
+    }
+
+    .download-btn {
+      background: linear-gradient(135deg, #00f260, #0575e6);
+      color: white;
+      border: none;
+      padding: 0.8rem 1.6rem;
+      border-radius: 12px;
+      font-size: 0.95rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      transition: 0.3s;
+      box-shadow: 0 6px 20px rgba(5, 117, 230, 0.4);
+    }
+
+    .download-btn:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 8px 25px rgba(5, 117, 230, 0.6);
+    }
+
+    #resultsContainer {
+      display: flex;
+      flex-direction: column;
+      gap: 1.8rem;
+    }
+
+    .record-card {
+      background: linear-gradient(145deg, rgba(30, 41, 59, 0.8), rgba(15, 23, 42, 0.9));
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      padding: 1.8rem;
+      border-radius: 20px;
+      box-shadow: 0 8px 30px rgba(0, 0, 0, 0.4);
+      position: relative;
+      overflow: hidden;
+      transition: 0.4s ease;
+    }
+
+    .record-card:hover {
+      transform: translateY(-5px);
+      border-color: rgba(255, 117, 140, 0.4);
+      box-shadow: 0 12px 40px rgba(255, 117, 140, 0.15);
+    }
+
+    .record-card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 5px;
+      background: linear-gradient(90deg, #ff7eb3, #8a2387, #38bdf8);
+    }
+
+    .watermark {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%) rotate(-25deg);
+      font-size: 1.8rem;
+      font-weight: 800;
+      color: rgba(255, 255, 255, 0.06);
+      white-space: nowrap;
+      pointer-events: none;
+      z-index: 0;
+      text-transform: uppercase;
+      letter-spacing: 3px;
+      text-shadow: 0 0 10px rgba(0,0,0,0.5);
+      width: 100%;
+      text-align: center;
+    }
+
+    .target-watermark {
+      position: absolute;
+      top: 0px;
+      right: -20px;
+      transform: rotate(15deg);
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: rgba(255, 117, 140, 0.4);
+      letter-spacing: 1px;
+      pointer-events: none;
+    }
+
+    .card-content {
+      position: relative;
+      z-index: 1;
+    }
+
+    .record-header {
+      display: flex;
+      align-items: center;
+      gap: 0.8rem;
+      font-size: 1.2rem;
+      font-weight: 800;
+      color: #fff;
+      margin-bottom: 1.5rem;
+      border-bottom: 1px solid rgba(255,255,255,0.1);
+      padding-bottom: 1rem;
+      position: relative;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+
+    .record-header i {
+      color: #ff758c;
+      font-size: 1.4rem;
+    }
+
+    .developer-subline {
+      font-size: 0.75rem;
+      color: #cbd5e1;
+      font-weight: 500;
+      letter-spacing: 0.5px;
+      margin-top: 4px;
+      text-transform: none;
+      opacity: 0.8;
+    }
+
+    .info-row {
+      display: flex;
+      align-items: flex-start;
+      margin-bottom: 1.1rem;
+      font-size: 0.95rem;
+    }
+
+    .info-icon {
+      width: 32px;
+      text-align: center;
+      font-size: 1.2rem;
+      margin-right: 12px;
+      margin-top: 2px;
+    }
+
+    .info-label {
+      width: 110px;
+      font-weight: 600;
+      color: #cbd5e1;
+      white-space: nowrap;
+    }
+
+    .info-colon {
+      margin-right: 12px;
+      font-weight: 700;
+      color: #ff7eb3;
+    }
+
+    .info-value {
+      font-weight: 600;
+      color: #fff;
+      word-break: break-word;
+    }
+
+    .info-value.mobile-num {
+      color: #38bdf8;
+      font-weight: 700;
+      letter-spacing: 1px;
+      text-shadow: 0 0 10px rgba(56, 189, 248, 0.4);
+    }
+
+    .state-box {
+      background: rgba(255, 255, 255, 0.03);
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      padding: 3rem 1.5rem;
+      border-radius: 20px;
+      text-align: center;
+      font-weight: 500;
+      font-size: 1.1rem;
+    }
+    
+    .state-box.error {
+      color: #fca5a5;
+      background: rgba(220, 38, 38, 0.15);
+      border-color: rgba(220, 38, 38, 0.4);
+      font-size: 1.2rem;
+      font-weight: 800;
+      text-shadow: 0 2px 4px rgba(0,0,0,0.6);
+    }
+
+    .state-box.empty {
+      color: #94a3b8;
+    }
+
+    .spinner {
+      display: inline-block;
+      width: 1.8rem;
+      height: 1.8rem;
+      border: 3px solid rgba(255,255,255,0.1);
+      border-top: 3px solid #ff758c;
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+      margin-right: 10px;
+      vertical-align: middle;
+    }
+
+    @keyframes spin {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+
+    /* Mobile Responsive Styles */
+    @media (max-width: 480px) {
+      .main-heading {
+        font-size: 1.5rem;
+        gap: 10px;
+      }
+      .search-box {
+        padding: 1.2rem;
+      }
+      .input-group {
+        gap: 8px;
+      }
+      .input-group input {
+        padding: 0.8rem 1rem;
+        font-size: 0.95rem;
+      }
+      .input-group button {
+        padding: 0 1.2rem;
+        font-size: 0.9rem;
+        gap: 5px;
+      }
+      .record-card {
+        padding: 1.2rem;
+      }
+      .record-header {
+        font-size: 1rem;
+      }
+      .info-label {
+        width: 95px;
+        font-size: 0.85rem;
+      }
+      .info-value {
+        font-size: 0.85rem;
+      }
+      .info-icon {
+        width: 25px;
+        font-size: 1rem;
+        margin-right: 8px;
+      }
+      .download-btn {
+        padding: 0.7rem 1.2rem;
+        font-size: 0.85rem;
+      }
+    }
+
+    #pdf-wrapper {
+      background: #ffffff !important;
+      padding: 20px;
+    }
+    .pdf-mode .record-card {
+      background: #ffffff !important;
+      color: #000000 !important;
+      border: 2px solid #e2e8f0 !important;
+      box-shadow: none !important;
+      margin-bottom: 25px;
+      page-break-inside: avoid;
+    }
+    .pdf-mode .info-value, .pdf-mode .info-label, .pdf-mode .record-header {
+      color: #000000 !important;
+      text-shadow: none !important;
+    }
+    .pdf-mode .info-colon {
+      color: #000000 !important;
+    }
+    .pdf-mode .watermark {
+      color: rgba(0, 0, 0, 0.05) !important;
+    }
+    .pdf-mode .target-watermark {
+      color: rgba(255, 0, 0, 0.3) !important;
+    }
+    .pdf-mode .developer-subline {
+      color: #64748b !important;
+    }
+    .pdf-mode .record-card::before {
+      background: #ff758c !important;
+    }
+  </style>
+</head>
+<body>
+
+  <h1 class="main-heading">
+    <i class="fa-solid fa-shield-halved"></i>
+    Phone Number Information Gathering
+  </h1>
+
+  <div class="container">
+    <div class="search-box">
+      <div class="input-group">
+        <input type="tel" id="mobileInput" placeholder="Enter 10 Digit Number..." maxlength="10" autocomplete="off" inputmode="numeric">
+        <button id="fetchBtn">
+          <i class="fa-solid fa-crosshairs"></i> Search
+        </button>
+      </div>
+    </div>
+
+    <div id="downloadArea" class="download-btn-container" style="display: none;">
+      <button id="downloadBtn" class="download-btn">
+        <i class="fa-solid fa-download"></i> Download PDF Report
+      </button>
+    </div>
+
+    <div id="resultsContainer">
+      <div class="state-box empty">
+        <i class="fa-solid fa-satellite-dish" style="font-size: 2.5rem; margin-bottom: 15px; color: #ff758c; display: block;"></i>
+        System ready. Enter a number to initiate scan.
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const API_BASE = 'https://numinfo-lifetime.backemdhub.workers.dev/api/osint/num';
+    const mobileInput = document.getElementById('mobileInput');
+    const fetchBtn = document.getElementById('fetchBtn');
+    const resultsContainer = document.getElementById('resultsContainer');
+    const downloadArea = document.getElementById('downloadArea');
+    const downloadBtn = document.getElementById('downloadBtn');
+
+    const playFunnySound = () => {
+      const audio = new Audio('https://www.myinstants.com/media/sounds/cartoon-boink.mp3');
+      audio.volume = 0.6;
+      audio.play().catch(e => console.log("Audio play failed:", e));
+    };
+
+    const formatValue = (val) => {
+      if (!val || val === 'null' || val === 'undefined' || val.trim() === '') {
+        return '<span style="color:#94a3b8;">Not Available</span>';
+      }
+      return val;
+    };
+
+    downloadBtn.addEventListener('click', () => {
+      const tempWrapper = document.createElement('div');
+      tempWrapper.id = 'pdf-wrapper';
+      
+      const clone = resultsContainer.cloneNode(true);
+      tempWrapper.appendChild(clone);
+      tempWrapper.classList.add('pdf-mode');
+      
+      const opt = {
+        margin:       0.5,
+        filename:     `OSINT_Report_${mobileInput.value.trim()}.pdf`,
+        image:        { type: 'jpeg', quality: 0.98 },
+        html2canvas:  { scale: 2, useCORS: true, backgroundColor: '#ffffff' },
+        jsPDF:        { unit: 'in', format: 'letter', orientation: 'portrait' }
+      };
+
+      html2pdf().set(opt).from(tempWrapper).save();
+    });
+
+    async function fetchData() {
+      playFunnySound();
+
+      const mobile = mobileInput.value.trim();
+      
+      if (!mobile) {
+        resultsContainer.innerHTML = `<div class="state-box error">⚠️ Number toh daal bsdk!</div>`;
+        downloadArea.style.display = 'none';
+        return;
+      }
+      
+      if (mobile.length !== 10) {
+        resultsContainer.innerHTML = `<div class="state-box error">⚠️ Sahi 10 digit ka number daal!</div>`;
+        downloadArea.style.display = 'none';
+        return;
+      }
+
+      // Mobile me keyboard band karne ke liye
+      if (document.activeElement) {
+        document.activeElement.blur();
+      }
+
+      fetchBtn.disabled = true;
+      downloadArea.style.display = 'none';
+      resultsContainer.innerHTML = `
+        <div class="state-box">
+          <span class="spinner"></span> Scanning secure databases...
+        </div>
+      `;
+
+      try {
+        const response = await fetch(`${API_BASE}?mobile=${encodeURIComponent(mobile)}`);
+        if (!response.ok) throw new Error(`HTTP error! status: ${response.status}`);
+        
+        const data = await response.json();
+
+        if (!data.results || !Array.isArray(data.results) || data.results.length === 0) {
+          resultsContainer.innerHTML = `
+            <div class="state-box error">
+              <i class="fa-solid fa-skull-crossbones" style="font-size: 2.5rem; margin-bottom: 15px; display: block; color: #ef4444;"></i>
+              तेरा बाप यहाँ छोड़ के गया था देटा
+            </div>
+          `;
+          return;
+        }
+
+        let htmlContent = '';
+        
+        data.results.forEach((record, index) => {
+          htmlContent += `
+            <div class="record-card">
+              <div class="watermark">This tool developed by Kuldeep Chauhan</div>
+              
+              <div class="card-content">
+                <div class="record-header" style="flex-direction: column; align-items: flex-start; gap: 5px;">
+                  <div style="display: flex; align-items: center; gap: 0.8rem; width: 100%; position: relative;">
+                    <i class="fa-solid fa-user-secret"></i> TARGET RECORD ${index + 1}
+                    <div class="target-watermark">By Kuldeep Chauhan</div>
+                  </div>
+                  <div class="developer-subline">This tool developed by Kuldeep Chauhan</div>
+                </div>
+
+                <div class="info-row">
+                  <div class="info-icon">🧑</div>
+                  <div class="info-label">Name</div>
+                  <div class="info-colon">:</div>
+                  <div class="info-value">${formatValue(record.name)}</div>
+                </div>
+
+                <div class="info-row">
+                  <div class="info-icon">👨‍💼</div>
+                  <div class="info-label">Father Name</div>
+                  <div class="info-colon">:</div>
+                  <div class="info-value">${formatValue(record.fname)}</div>
+                </div>
+
+                <div class="info-row">
+                  <div class="info-icon">📱</div>
+                  <div class="info-label">Mobile</div>
+                  <div class="info-colon">:</div>
+                  <div class="info-value mobile-num">${formatValue(record.mobile)}</div>
+                </div>
+
+                <div class="info-row">
+                  <div class="info-icon">📍</div>
+                  <div class="info-label">Address</div>
+                  <div class="info-colon">:</div>
+                  <div class="info-value">${formatValue(record.address)}</div>
+                </div>
+
+                <div class="info-row">
+                  <div class="info-icon">📡</div>
+                  <div class="info-label">Circle</div>
+                  <div class="info-colon">:</div>
+                  <div class="info-value"><span style="color:#94a3b8;">Not Available</span></div>
+                </div>
+
+                <div class="info-row">
+                  <div class="info-icon">☎️</div>
+                  <div class="info-label">Alternate</div>
+                  <div class="info-colon">:</div>
+                  <div class="info-value">${formatValue(record.alt)}</div>
+                </div>
+
+                <div class="info-row">
+                  <div class="info-icon">🆔</div>
+                  <div class="info-label">Aadhar</div>
+                  <div class="info-colon">:</div>
+                  <div class="info-value">${formatValue(record.aadhar)}</div>
+                </div>
+              </div>
+            </div>
+          `;
+        });
+
+        resultsContainer.innerHTML = htmlContent;
+        downloadArea.style.display = 'flex';
+
+      } catch (error) {
+        console.error("API Error:", error);
+        resultsContainer.innerHTML = `
+          <div class="state-box error">
+            ⚠️ Server Down! Error: ${error.message}
+          </div>
+        `;
+      } finally {
+        fetchBtn.disabled = false;
+      }
+    }
+
+    fetchBtn.addEventListener('click', fetchData);
+    
+    mobileInput.addEventListener('keypress', (e) => {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        fetchData();
+      }
+    });
+
+  </script>
+</body>
+</html>
