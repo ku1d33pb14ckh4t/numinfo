@@ -455,7 +455,7 @@
   </div>
 
   <script>
-    const API_BASE = 'https://numinfo-lifetime.backemdhub.workers.dev/api/osint/num';
+    const API_BASE = '/api/osint';
     const mobileInput = document.getElementById('mobileInput');
     const fetchBtn = document.getElementById('fetchBtn');
     const resultsContainer = document.getElementById('resultsContainer');
@@ -525,7 +525,7 @@
       `;
 
       try {
-        const response = await fetch(`${API_BASE}?mobile=${encodeURIComponent(mobile)}`);
+        const response = await fetch(`${API_BASE}?m=${encodeURIComponent(mobile)}`);
         if (!response.ok) throw new Error(`HTTP error! status: ${response.status}`);
         
         const data = await response.json();
