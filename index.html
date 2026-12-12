@@ -93,7 +93,6 @@
       font-weight: 600;
       color: #fff;
       letter-spacing: 1px;
-      /* Min-width zero so it shrinks properly on mobile */
       min-width: 0; 
     }
 
@@ -345,7 +344,6 @@
       100% { transform: rotate(360deg); }
     }
 
-    /* Mobile Responsive Styles */
     @media (max-width: 480px) {
       .main-heading {
         font-size: 1.5rem;
@@ -455,7 +453,12 @@
   </div>
 
   <script>
+    // ==========================================
+    // YAHAN CHANGE KIYA GAYA HAI (API Hide karne ke liye)
+    // Ab ye seedha asli API ko nahi, balki Vercel ke /api/osint ko call karega
+    // ==========================================
     const API_BASE = '/api/osint';
+    
     const mobileInput = document.getElementById('mobileInput');
     const fetchBtn = document.getElementById('fetchBtn');
     const resultsContainer = document.getElementById('resultsContainer');
@@ -511,7 +514,6 @@
         return;
       }
 
-      // Mobile me keyboard band karne ke liye
       if (document.activeElement) {
         document.activeElement.blur();
       }
@@ -525,6 +527,7 @@
       `;
 
       try {
+        // Yahan ?m= ka use kiya gaya hai kyunki hamara Vercel function 'm' padhta hai
         const response = await fetch(`${API_BASE}?m=${encodeURIComponent(mobile)}`);
         if (!response.ok) throw new Error(`HTTP error! status: ${response.status}`);
         
